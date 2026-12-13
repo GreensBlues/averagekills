@@ -1,19 +1,22 @@
-async function averageKills(kills, months, days, hours) {
-  const response = await fetch("/api/averagekills", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      kills,
-      months,
-      days,
-      hours
-    })
-  });
+export default {
+  async fetch(request) {
+    const { kills, months, days, hours } = await request.json();
 
-  return await response.json();
-}
+    const gameDays = months * 30 + days + hours / 24;
+    const killsPerDay = kills / gameDays;
+    const killsPerHour = killsPerDay / 24;
 
-const data = await averageKills(40840, 5, 17, 10);
-console.log(data);
+    const nextMilestone =
+      Math.floor(kills / 10000) * 10000 + 10000;
+
+    const etaDays =
+      (nextMilestone - kills) / killsPerDay;
+
+    return Response.json({
+      killsPerDay: killsPerDay.toFixed(2),
+      killsPerHour: killsPerHour.toFixed(2),
+      nextMilestone,
+      etaDays: etaDays.toFixed(1)
+    });
+  }
+};
